@@ -1,0 +1,359 @@
+# WebApiProjesi - Coğrafi Veri Yönetimi API
+
+## Proje Genel Bakış
+
+Bu proje, coğrafi nokta (Point) ve çizgi (Line) verilerini yönetmek için geliştirilmiş bir ASP.NET Core Web API projesidir. PostgreSQL veritabanı ve PostGIS eklentisi kullanılarak geometrik veri tipleri desteklenmektedir.
+
+## Teknoloji Stack
+
+- **Framework**: ASP.NET Core 9.0
+- **Veritabanı**: PostgreSQL 17 + PostGIS
+- **ORM**: Entity Framework Core 9.0
+- **Geometri Kütüphanesi**: NetTopologySuite 2.6.0
+- **API Dokümantasyonu**: Swagger/OpenAPI
+- **Veritabanı Provider**: Npgsql.EntityFrameworkCore.PostgreSQL
+
+## Proje Mimarisi
+
+### Katmanlı Mimari
+```
+WebApiProjesi/
+├── Controllers/          # API Controller'ları
+├── Services/            # İş mantığı katmanı
+├── Interfaces/          # Soyutlama katmanı
+├── Models/              # Veri modelleri ve DTO'lar
+├── Data/               # Veritabanı context
+└── Migrations/         # Entity Framework migrations
+```
+
+### Dependency Injection Pattern
+- **Repository Pattern**: Veri erişimi için
+- **Service Pattern**: İş mantığı için
+- **Interface Segregation**: Loose coupling için
+
+## Veri Modelleri
+
+### GeoPoint Modeli
+```csharp
+public class GeoPoint
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string? Description { get; set; }
+    public Point Geometry { get; set; }  // NetTopologySuite.Geometries.Point
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+```
+
+### GeoLine Modeli
+```csharp
+public class GeoLine
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public string? Description { get; set; }
+    public LineString Geometry { get; set; }  // NetTopologySuite.Geometries.LineString
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
+```
+
+## API Endpoints
+
+### Point Endpoints
+- `GET /api/points` - Tüm noktaları listele
+- `GET /api/points/{id}` - Belirli noktayı getir
+- `POST /api/points` - Yeni nokta oluştur
+- `PUT /api/points/{id}` - Nokta güncelle
+- `DELETE /api/points/{id}` - Nokta sil
+
+### Line Endpoints
+- `GET /api/lines` - Tüm çizgileri listele
+- `GET /api/lines/{id}` - Belirli çizgiyi getir
+- `POST /api/lines` - Yeni çizgi oluştur
+- `PUT /api/lines/{id}` - Çizgi güncelle
+- `DELETE /api/lines/{id}` - Çizgi sil
+
+## Veri Transfer Objeleri (DTOs)
+
+### CreatePointDto
+```csharp
+public class CreatePointDto
+{
+    public double X { get; set; }  // Longitude
+    public double Y { get; set; }  // Latitude
+    public string Name { get; set; }
+    public string? Description { get; set; }
+}
+```
+
+### CreateLineDto
+```csharp
+public class CreateLineDto
+{
+    public List<CoordinateDto> Coordinates { get; set; }
+    public string Name { get; set; }
+    public string? Description { get; set; }
+}
+```
+
+## Veritabanı Konfigürasyonu
+
+### Connection String
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Database=pointdb;Username=postgres;Password=1"
+  }
+}
+```
+
+### Entity Framework Konfigürasyonu
+```csharp
+services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"), 
+        o => o.UseNetTopologySuite()));
+```
+
+## Migration Komutları
+
+### İlk Migration Oluşturma
+```bash
+dotnet ef migrations add InitialCreate
+```
+
+### Yeni Migration Ekleme
+```bash
+dotnet ef migrations add MigrationAdi
+```
+
+### Migration'ı Veritabanına Uygulama
+```bash
+dotnet ef database update
+```
+
+### Son Migration'ı Geri Alma
+```bash
+dotnet ef migrations remove
+```
+
+### Belirli Migration'a Geri Dönme
+```bash
+dotnet ef database update MigrationAdi
+```
+
+### Migration'ları Listeleme
+```bash
+dotnet ef migrations list
+```
+
+## PostgreSQL ve PostGIS Kurulumu
+
+### PostgreSQL Durumu Kontrol
+```bash
+/Library/PostgreSQL/17/bin/pg_ctl -D /Library/PostgreSQL/17/data status
+```
+
+### PostgreSQL Başlatma
+```bash
+/Library/PostgreSQL/17/bin/pg_ctl -D /Library/PostgreSQL/17/data start
+```
+
+### PostGIS Eklentisi Aktifleştirme
+```sql
+CREATE EXTENSION IF NOT EXISTS postgis;
+```
+
+## Geometri Veri Tipleri
+
+### Point (Nokta)
+- **WKT Formatı**: `POINT(longitude latitude)`
+- **Örnek**: `POINT(29.0322 41.0082)` (İstanbul)
+
+### LineString (Çizgi)
+- **WKT Formatı**: `LINESTRING(x1 y1, x2 y2, ...)`
+- **Örnek**: `LINESTRING(29.0322 41.0082, 29.0323 41.0083)`
+
+## Koordinat Sistemi
+- **X (Longitude)**: -180 ile 180 arası
+- **Y (Latitude)**: -90 ile 90 arası
+- **SRS**: WGS84 (EPSG:4326)
+
+## Validation Kuralları
+
+### Point Validation
+- X koordinatı: -180 ile 180 arası
+- Y koordinatı: -90 ile 90 arası
+- Name: 2-50 karakter arası
+- Description: Maksimum 200 karakter
+
+### Line Validation
+- En az 2 koordinat noktası
+- Her koordinat için aynı kurallar
+- Name: 2-50 karakter arası
+- Description: Maksimum 200 karakter
+
+## Hata Yönetimi
+
+### ApiResponse Modeli
+```csharp
+public class ApiResponse<T>
+{
+    public T Data { get; set; }
+    public string Message { get; set; }
+    public bool Success { get; set; }
+}
+```
+
+### Hata Kodları
+- `200`: Başarılı
+- `400`: Geçersiz istek
+- `404`: Bulunamadı
+- `500`: Sunucu hatası
+
+## Performans Optimizasyonları
+
+### Spatial Indexing
+- Geometri alanları için otomatik spatial index
+- PostGIS'in GIST index'leri kullanılır
+
+### Query Optimizasyonu
+- Lazy loading kullanımı
+- Include ile ilişkili verilerin yüklenmesi
+- AsNoTracking() ile read-only sorgular
+
+## Güvenlik
+
+### Input Validation
+- Model validation attributes
+- Custom validation logic
+- SQL injection koruması (EF Core)
+
+### CORS Konfigürasyonu
+```csharp
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+```
+
+## Logging
+
+### Log Seviyeleri
+```json
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}
+```
+
+## Test Senaryoları
+
+### Point Testleri
+1. Geçerli koordinatlarla nokta oluşturma
+2. Geçersiz koordinatlarla nokta oluşturma
+3. Nokta güncelleme
+4. Nokta silme
+5. Nokta listeleme
+
+### Line Testleri
+1. Geçerli koordinatlarla çizgi oluşturma
+2. Tek nokta ile çizgi oluşturma (hata)
+3. Çizgi güncelleme
+4. Çizgi silme
+5. Çizgi listeleme
+
+## Deployment
+
+### Production Konfigürasyonu
+- Environment variables kullanımı
+- Connection string güvenliği
+- HTTPS zorunluluğu
+- CORS politikaları
+
+### Docker Desteği
+```dockerfile
+FROM mcr.microsoft.com/dotnet/aspnet:9.0
+COPY bin/Release/net9.0/ App/
+WORKDIR /App
+ENTRYPOINT ["dotnet", "WebApiProjesi.dll"]
+```
+
+## Gelecek Geliştirmeler
+
+### Önerilen Özellikler
+1. **Spatial Queries**: Belirli alan içindeki geometrileri bulma
+2. **Distance Calculations**: İki nokta arası mesafe hesaplama
+3. **Buffer Operations**: Geometri etrafında buffer oluşturma
+4. **Authentication**: JWT tabanlı kimlik doğrulama
+5. **Rate Limiting**: API kullanım sınırlaması
+6. **Caching**: Redis ile önbellekleme
+7. **File Upload**: GeoJSON dosya yükleme desteği
+
+### Teknik İyileştirmeler
+1. **Unit Tests**: xUnit ile test coverage
+2. **Integration Tests**: Test veritabanı kullanımı
+3. **API Versioning**: Versiyon kontrolü
+4. **Documentation**: XML comments ile API dokümantasyonu
+5. **Health Checks**: Uygulama sağlık kontrolü
+
+## Sorun Giderme
+
+### Yaygın Hatalar
+
+#### Migration Hatası
+```
+Error: database provider does not support mapping
+```
+**Çözüm**: NetTopologySuite paketinin eklendiğinden emin olun.
+
+#### Connection Hatası
+```
+Error: password authentication failed
+```
+**Çözüm**: PostgreSQL şifresini kontrol edin.
+
+#### Geometry Hatası
+```
+Error: column contains null values
+```
+**Çözüm**: Mevcut verileri silip migration'ı tekrar uygulayın.
+
+## Kaynaklar
+
+### Dokümantasyon
+- [ASP.NET Core](https://docs.microsoft.com/en-us/aspnet/core/)
+- [Entity Framework Core](https://docs.microsoft.com/en-us/ef/core/)
+- [PostGIS](https://postgis.net/documentation/)
+- [NetTopologySuite](https://nettopologysuite.readthedocs.io/)
+
+### Paket Referansları
+- `Microsoft.AspNetCore.OpenApi` (9.0.2)
+- `Microsoft.EntityFrameworkCore` (9.0.2)
+- `Microsoft.EntityFrameworkCore.Tools` (9.0.2)
+- `NetTopologySuite` (2.6.0)
+- `Npgsql.EntityFrameworkCore.PostgreSQL` (9.0.4)
+- `Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite` (9.0.4)
+- `Swashbuckle.AspNetCore` (9.0.1)
+
+## Lisans
+
+Bu proje MIT lisansı altında lisanslanmıştır.
+
+## Katkıda Bulunma
+
+1. Fork yapın
+2. Feature branch oluşturun (`git checkout -b feature/AmazingFeature`)
+3. Commit yapın (`git commit -m 'Add some AmazingFeature'`)
+4. Push yapın (`git push origin feature/AmazingFeature`)
+5. Pull Request oluşturun

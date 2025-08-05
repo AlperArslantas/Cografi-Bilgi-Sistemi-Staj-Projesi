@@ -1,0 +1,366 @@
+/* Ana uygulama layout */
+body, html {
+  min-height: 100vh;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  /* Hafif degrade ve desen */
+  background: linear-gradient(135deg, #e0e7ef 0%, #f5f7fa 100%);
+  background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="1.5" fill="%23c3cfe2" fill-opacity="0.15"/></svg>');
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  background: none;
+}
+
+/* Dark mode styles */
+.dark .app {
+  background: linear-gradient(135deg, #111214 0%, #18191b 100%);
+}
+
+/* Ana içerik alanı */
+.app-main {
+  flex: 1;
+  margin-left: 280px;
+  padding: 3.5rem 3rem 3.5rem 0; /* sağdan padding ve üst-alt boşluk */
+  display: flex;
+  flex-direction: column;
+  /*align-items: center;*/
+  justify-content: flex-start;
+}
+
+/* Header bölümü */
+.header-section {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.header-icon {
+  font-size: 2.5rem !important;
+  color: #667eea;
+  margin-right: 1rem !important;
+}
+
+.app-title {
+  color: #2c3e50 !important;
+  font-weight: 700 !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.app-subtitle {
+  color: #7f8c8d !important;
+  font-weight: 500 !important;
+}
+
+/* Dark mode text colors */
+.dark .app-title {
+  background: linear-gradient(135deg, #ffe066 0%, #fffbe6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .app-subtitle {
+  color: #e2e8f0 !important;
+}
+
+/* Mesaj alert'i */
+.message-alert {
+  border-radius: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Harita kağıdı */
+.map-paper {
+  border-radius: 24px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18) !important;
+  background: rgba(255,255,255,0.55) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1.5px solid rgba(200,200,200,0.18) !important;
+  transition: all 0.3s ease !important;
+  margin: 0 auto;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  /* Yüksekliği artır */
+  min-height: 700px;
+  max-width: 1100px;
+}
+.map-view-container {
+  height: 750px !important;
+}
+
+.map-paper:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15) !important;
+  transform: translateY(-2px);
+}
+
+/* Responsive tasarım */
+@media (max-width: 1200px) {
+  .app-main {
+    margin-left: 240px;
+    padding: 2rem 1.5rem 2rem 0;
+  }
+  .map-paper {
+    max-width: 98vw;
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    margin-left: 200px;
+    padding: 1rem 0.5rem 1rem 0;
+  }
+  
+  .header-icon {
+    font-size: 2rem !important;
+  }
+  
+  .app-title {
+    font-size: 1.75rem !important;
+  }
+  .map-paper {
+    min-height: 350px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-main {
+    margin-left: 0;
+    padding: 0.5rem;
+  }
+  
+  .header-section {
+    margin-bottom: 1rem;
+  }
+  
+  .header-icon {
+    font-size: 1.75rem !important;
+    margin-right: 0.5rem !important;
+  }
+  
+  .app-title {
+    font-size: 1.5rem !important;
+  }
+  
+  .app-subtitle {
+    font-size: 0.9rem !important;
+  }
+  .map-paper {
+    border-radius: 12px !important;
+    min-height: 200px;
+    padding: 0;
+  }
+}
+
+.dark .header-section,
+.dark .map-paper,
+.dark .message-alert {
+  color: #f1f1f1 !important;
+  background: #18191b !important;
+}
+
+.dark .map-paper {
+  box-shadow: 0 8px 32px rgba(0,0,0,0.7) !important;
+}
+
+.dark .header-section,
+.dark .app-title,
+.dark .app-subtitle {
+  color: #fff !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+.dark .header-section,
+.dark .header-section *,
+.dark .app-title,
+.dark .app-title *,
+.dark .app-subtitle,
+.dark .app-subtitle * {
+  color: #fff !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: #fff !important;
+  -webkit-background-clip: initial !important;
+  text-shadow: none !important;
+}
+
+.app-title, .app-title * {
+  color: #232526 !important;
+  background: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: #232526 !important;
+  -webkit-background-clip: initial !important;
+  text-shadow: none !important;
+  font-weight: bold;
+}
+
+.app-subtitle, .app-subtitle * {
+  color: #555 !important;
+  background: none !important;
+  -webkit-text-fill-color: #555 !important;
+}
+
+.flag-icon {
+  font-size: 2rem;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+  filter: none !important;
+  color: initial !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+.dark .flag-icon {
+  color: initial !important;
+  filter: none !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+/* Dark mode için glassmorphism ve degrade */
+.dark body, .dark html {
+  background: linear-gradient(135deg, #18191b 0%, #232526 100%);
+  background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="1.5" fill="%23444" fill-opacity="0.12"/></svg>');
+}
+
+.dark .map-paper {
+  background: rgba(24,25,27,0.65) !important;
+  border: 1.5px solid rgba(60,60,60,0.22) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+.shortcut-help-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+}
+@media (max-width: 600px) {
+  .shortcut-help-btn {
+    right: 8px;
+    bottom: 8px;
+  }
+}
+.shortcut-help-btn:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.25);
+  transform: scale(1.08);
+}
+
+.shortcut-modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(30, 41, 59, 0.25);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.shortcut-modal {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  padding: 2.5rem 2.5rem 2rem 2.5rem;
+  min-width: 320px;
+  max-width: 90vw;
+  text-align: center;
+  animation: fadeIn 0.2s;
+}
+.shortcut-modal h2 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  color: #4F46E5;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.shortcut-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem 0;
+  text-align: left;
+}
+.shortcut-list li {
+  font-size: 1rem;
+  margin-bottom: 0.7rem;
+  color: #232526;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.shortcut-list b {
+  background: #e0e7ef;
+  color: #4F46E5;
+  border-radius: 6px;
+  padding: 0.1rem 0.5rem;
+  font-size: 1rem;
+  margin-right: 0.5rem;
+}
+.shortcut-modal-close {
+  margin-top: 0.5rem;
+  padding: 0.7rem 2.2rem;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.10);
+}
+.shortcut-modal-close:hover {
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Dark mode için */
+.dark .shortcut-modal {
+  background: #232526;
+  color: #fff;
+}
+.dark .shortcut-modal h2 {
+  color: #ffe066;
+}
+.dark .shortcut-list li {
+  color: #fff;
+}
+.dark .shortcut-list b {
+  background: #33374d;
+  color: #ffe066;
+}
+.dark .shortcut-modal-close {
+  background: linear-gradient(135deg, #ffe066 0%, #fffbe6 100%);
+  color: #232526;
+}
+.dark .shortcut-modal-close:hover {
+  background: linear-gradient(135deg, #fffbe6 0%, #ffe066 100%);
+}
